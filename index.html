@@ -198,25 +198,14 @@
         >
           <div class="w-[136px] h-[146px] sm:w-[144px] sm:h-[154px] overflow-hidden bg-stone-200 relative">
             <img
+                          <img
               id="profile-photo"
-              src="https://placehold.co/400x400/E7D5E2/242222?text=Gabriela+Feitosa"
+              src="foto.jpg"
               onerror="this.onerror=null;this.src='https://placehold.co/400x400/E7D5E2/242222?text=GF';"
               alt="Foto de Gabriela Feitosa"
               class="w-full h-full object-cover object-center transition-transform duration-500"
             />
           </div>
-
-          <!-- Botão de câmera visível apenas no modo Editar -->
-          <button
-            type="button"
-            id="btn-open-photo-manager"
-            title="Gerenciar foto sincronizada com o Google Drive"
-            class="edit-only absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-[#242222] hover:bg-stone-800 text-white shadow-md flex items-center justify-center border-2 border-white transition cursor-pointer"
-          >
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </div>
 
       <!-- Nome -->
       <h1
@@ -837,7 +826,7 @@
     // 3. ACESSO AO PERFIL + MODOS VISUALIZAR / EDITAR + LINKS SOCIAIS
     // =========================================================================
     const OWNER_VALID_USERS = ['gabrielasfeitosa16@gmail.com', 'gabriela', 'gsfeitosa'];
-    let ownerPassword = '1605';
+    let ownerPassword = '1903';
     let isAuthenticated = false;
 
     const btnOpenLogin = document.getElementById('btn-open-login');
@@ -1008,70 +997,6 @@
       saveProfileData();
       closeModal('modal-profile-editor');
       showToast(newPass ? 'Alterações e nova senha salvas!' : 'Alterações salvas!');
-    });
-
-    // =========================================================================
-    // 4. FOTO DE PERFIL SINCRONIZADA COM O GOOGLE DRIVE (1 ARQUIVO NA PASTA)
-    // =========================================================================
-    const profilePhotoEl = document.getElementById('profile-photo');
-    const photoSyncStatusEl = document.getElementById('photo-sync-status');
-
-    try {
-      const savedPhoto = localStorage.getItem(STORAGE_KEYS.photo);
-      if (savedPhoto) profilePhotoEl.src = savedPhoto;
-    } catch {}
-
-    async function syncPhotoFromDrive(silent = true) {
-      const driveListUrl = `https://drive.google.com/embeddedfolderview?id=${PHOTO_DRIVE_FOLDER_ID}`;
-      try {
-        const res = await fetch(driveListUrl);
-        if (!res.ok) throw new Error('Falha ao consultar pasta do Drive');
-        const html = await res.text();
-        const matches = [...html.matchAll(/\/file\/d\/([a-zA-Z0-9_-]{15,})/g)];
-        const uniqueIds = [...new Set(matches.map((m) => m[1]))];
-
-        if (uniqueIds.length === 1) {
-          const fileId = uniqueIds[0];
-          const directUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
-          profilePhotoEl.src = directUrl;
-          try {
-            localStorage.setItem(STORAGE_KEYS.photo, directUrl);
-          } catch {}
-          photoSyncStatusEl.innerHTML = '<strong>Sincronizado!</strong> 1 foto encontrada na pasta do Drive e aplicada automaticamente.';
-          if (!silent) showToast('Foto sincronizada do Google Drive!');
-        } else if (uniqueIds.length > 1) {
-          photoSyncStatusEl.innerHTML = `Encontrados <strong>${uniqueIds.length} arquivos</strong> na pasta. Deixe <strong>apenas 1 foto</strong> no Drive para atualização automática.`;
-          if (!silent) showToast('Deixe apenas 1 foto na pasta do Drive');
-        } else if (!silent) {
-          showToast('Nenhuma foto pública encontrada na pasta');
-        }
-      } catch {
-        if (!silent) {
-          photoSyncStatusEl.innerHTML = 'O navegador bloqueou a leitura direta da pasta por CORS. Você pode deixar a pasta pública ou enviar a foto pelo botão abaixo.';
-          showToast('Abra a pasta ou selecione a foto pelo aparelho');
-        }
-      }
-    }
-
-    syncPhotoFromDrive(true);
-    window.addEventListener('focus', () => syncPhotoFromDrive(true));
-
-    document.getElementById('btn-open-photo-manager').addEventListener('click', () => openModal('modal-photo'));
-    document.getElementById('btn-sync-photo-now').addEventListener('click', () => syncPhotoFromDrive(false));
-
-    document.getElementById('local-photo-input').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        profilePhotoEl.src = ev.target.result;
-        try {
-          localStorage.setItem(STORAGE_KEYS.photo, ev.target.result);
-        } catch {}
-        closeModal('modal-photo');
-        showToast('Foto atualizada!');
-      };
-      reader.readAsDataURL(file);
     });
 
     // =========================================================================
