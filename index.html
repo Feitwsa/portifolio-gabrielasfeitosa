@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portifólio Gabriela Feitosa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes Playfair Display (serifada editorial) e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E7DCE2;
+      background-image:
+        radial-gradient(ellipse 68% 78% at 6% 42%, rgba(226, 182, 232, 0.92) 0%, rgba(226, 182, 232, 0) 68%),
+        radial-gradient(ellipse 64% 82% at 96% 40%, rgba(176, 214, 240, 0.92) 0%, rgba(176, 214, 240, 0) 68%),
+        radial-gradient(ellipse 85% 32% at 22% 100%, rgba(235, 206, 148, 0.85) 0%, rgba(235, 206, 148, 0) 70%),
+        radial-gradient(ellipse 80% 24% at 75% 100%, rgba(196, 184, 168, 0.55) 0%, rgba(196, 184, 168, 0) 68%),
+        linear-gradient(180deg, #E6DADF 0%, #ECE1E5 55%, #E7D5C4 100%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      color: #242222;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Moldura estilo Polaroid reta fiel à referência */
+    .polaroid-frame {
+      background: #F4F3EF;
+      padding: 9px 9px 34px 9px;
+      border-radius: 2px;
+      box-shadow:
+        0 10px 24px -10px rgba(45, 36, 42, 0.18),
+        0 2px 6px rgba(45, 36, 42, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .polaroid-frame:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 30px -10px rgba(45, 36, 42, 0.22),
+        0 4px 10px rgba(45, 36, 42, 0.1);
+    }
+
+    /* Cartões translúcidos em vidro fosco empilhados retos */
+    .stack-card {
+      background: rgba(255, 255, 255, 0.44);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow:
+        0 8px 24px -10px rgba(58, 44, 54, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .stack-card:hover {
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .cards-stack.is-collapsed .stack-card[data-index="0"] {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+      z-index: 30;
+    }
+
+    .cards-stack.is-collapsed .stack-card[data-index="1"] {
+      transform: translateY(11px) scale(0.935);
+      opacity: 0.72;
+      z-index: 20;
+    }
+
+    .cards-stack.is-collapsed .stack-card[data-index="2"] {
+      transform: translateY(22px) scale(0.87);
+      opacity: 0.48;
+      z-index: 10;
+    }
+
+    .cards-stack.is-collapsed .stack-card[data-index="1"] .card-label,
+    .cards-stack.is-collapsed .stack-card[data-index="2"] .card-label {
+      opacity: 0;
+    }
+
+    .cards-stack.is-expanded .stack-card[data-index="0"] {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+      z-index: 30;
+    }
+
+    .cards-stack.is-expanded .stack-card[data-index="1"] {
+      transform: translateY(92px) scale(1);
+      opacity: 1;
+      z-index: 20;
+    }
+
+    .cards-stack.is-expanded .stack-card[data-index="2"] {
+      transform: translateY(184px) scale(1);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    .cards-stack.is-expanded .stack-card .card-label {
+      opacity: 1;
+    }
+
+    /* Controle dos modos Visualizar / Editar */
+    body[data-mode="view"] .edit-only {
+      display: none !important;
+    }
+
+    body[data-auth="guest"] .owner-only {
+      display: none !important;
+    }
+
+    body[data-auth="owner"] .guest-only {
+      display: none !important;
+    }
+
+    body[data-mode="edit"] .editable-name {
+      outline: 2px dashed rgba(125, 75, 106, 0.45);
+      outline-offset: 6px;
+      border-radius: 10px;
+      cursor: text;
+    }
+  </style>
+</head>
+<body data-mode="view" data-auth="guest" class="selection:bg-pink-200 selection:text-stone-900 overflow-x-hidden">
+
+  <!-- Acesso discreto ao perfil (visitantes veem apenas o cadeado; ao entrar, libera Visualizar / Editar / Sair) -->
+  <div class="fixed top-3.5 right-3.5 z-40">
+    <!-- Botão discreto para entrar no perfil (visível apenas desconectado) -->
+    <button
+      type="button"
+      id="btn-open-login"
+      title="Acesso do perfil para editar"
+      class="guest-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-white/90 shadow-sm text-[11px] font-semibold text-stone-700 hover:text-[#242222] transition cursor-pointer"
+    >
+      <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+      <span>Meu perfil</span>
+    </button>
+
+    <!-- Barra de controle do perfil (visível apenas após login) -->
+    <div
+      id="owner-toolbar"
+      role="group"
+      aria-label="Controle do modo do site"
+      class="owner-only inline-flex items-center gap-1 p-1 rounded-full bg-white/80 backdrop-blur-md border border-white/90 shadow-sm"
+    >
+      <button
+        type="button"
+        id="btn-mode-view"
+        class="px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer bg-[#242222] text-white"
+      >
+        Visualizar
+      </button>
+      <button
+        type="button"
+        id="btn-mode-edit"
+        class="px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer text-stone-600 hover:text-[#242222]"
+      >
+        Editar
+      </button>
+      <button
+        type="button"
+        id="btn-logout-owner"
+        title="Sair e travar em modo apenas visualizável"
+        class="w-7 h-7 rounded-full bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer"
+      >
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Container Principal -->
+  <main class="min-h-[100dvh] w-full max-w-[520px] mx-auto px-5 pt-14 pb-9 sm:py-16 flex flex-col items-center justify-between">
+
+    <!-- Bloco Superior: Foto Polaroid, Nome, Ícones e Pilha de Cartões -->
+    <div class="w-full flex flex-col items-center">
+
+      <!-- Moldura Polaroid -->
+      <div class="relative group mt-1 mb-6">
+        <div
+          id="polaroid-trigger"
+          class="polaroid-frame relative select-none"
+        >
+          <div class="w-[136px] h-[146px] sm:w-[144px] sm:h-[154px] overflow-hidden bg-stone-200 relative">
+            <img
+              id="profile-photo"
+              src="https://placehold.co/400x400/E7D5E2/242222?text=Gabriela+Feitosa"
+              onerror="this.onerror=null;this.src='https://placehold.co/400x400/E7D5E2/242222?text=GF';"
+              alt="Foto de Gabriela Feitosa"
+              class="w-full h-full object-cover object-center transition-transform duration-500"
+            />
+          </div>
+
+          <!-- Botão de câmera visível apenas no modo Editar -->
+          <button
+            type="button"
+            id="btn-open-photo-manager"
+            title="Gerenciar foto sincronizada com o Google Drive"
+            class="edit-only absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-[#242222] hover:bg-stone-800 text-white shadow-md flex items-center justify-center border-2 border-white transition cursor-pointer"
+          >
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nome -->
+      <h1
+        id="profile-name"
+        class="editable-name font-editorial text-[29px] sm:text-[32px] font-normal tracking-[-0.015em] text-[#222020] text-center leading-tight px-2"
+      >
+        Gabriela Feitosa
+      </h1>
+
+      <!-- Botão rápido de edição (apenas no modo Editar) -->
+      <button
+        type="button"
+        id="btn-open-profile-editor"
+        class="edit-only mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 hover:bg-white text-[11px] font-semibold text-[#664B7D] border border-white shadow-2xs transition cursor-pointer"
+      >
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        <span>Editar nome e links</span>
+      </button>
+
+      <!-- Ícones Sociais: LinkedIn ("in"), Gmail e Instagram -->
+      <nav aria-label="Redes sociais e contato" class="relative z-30 flex items-center justify-center gap-3 mt-3 mb-7">
+        <a
+          id="link-linkedin"
+          href="https://www.linkedin.com/in/gsfeitosa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn de Gabriela Feitosa"
+          title="Abrir LinkedIn"
+          class="social-link w-10 h-10 inline-flex items-center justify-center rounded-full text-[#222020] hover:bg-white/45 active:scale-95 transition-all cursor-pointer"
+        >
+          <svg class="w-[19px] h-[19px] pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5.2" cy="5.5" r="2.15" />
+            <rect x="3.2" y="9.4" width="4" height="11.6" rx="0.6" />
+            <path d="M10.2 9.4h3.8v1.65h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4V9.4z" />
+          </svg>
+        </a>
+
+        <a
+          id="link-gmail"
+          href="https://mail.google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir Gmail"
+          title="Abrir Gmail"
+          class="social-link w-10 h-10 inline-flex items-center justify-center rounded-full text-[#222020] hover:bg-white/45 active:scale-95 transition-all cursor-pointer"
+        >
+          <svg class="w-[21px] h-[21px] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M3.8 6.5L12 12.8l8.2-6.3" />
+          </svg>
+        </a>
+
+        <a
+          id="link-instagram"
+          href="https://www.instagram.com/feitwsa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram de Gabriela Feitosa"
+          title="Abrir Instagram"
+          class="social-link w-10 h-10 inline-flex items-center justify-center rounded-full text-[#222020] hover:bg-white/45 active:scale-95 transition-all cursor-pointer"
+        >
+          <svg class="w-[20px] h-[20px] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+      </nav>
+
+      <!-- Pilha de Cartões: Currículo, Certificados e Design de Interiores -->
+      <section aria-label="Portfólio e documentos" class="w-full max-w-[440px] flex flex-col items-center">
+        <div
+          id="cards-stack"
+          class="cards-stack is-collapsed relative w-full h-[108px] transition-[height] duration-500 ease-out select-none"
+        >
+          <!-- Cartão 1: Currículo (com botão circular de expandir/recolher) -->
+          <div
+            data-index="0"
+            data-section="curriculo"
+            class="stack-card absolute top-0 left-0 right-0 h-[78px] rounded-[16px] px-5 flex items-center justify-between cursor-pointer"
+          >
+            <span class="card-label font-editorial text-[15px] sm:text-[16px] text-[#242222] transition-opacity duration-300">
+              Currículo
+            </span>
+
+            <button
+              type="button"
+              id="btn-toggle-stack"
+              aria-expanded="false"
+              aria-label="Expandir ou recolher seções"
+              class="w-7 h-7 rounded-full border border-[#444040]/65 hover:border-[#242222] hover:bg-white/50 text-[#333030] flex items-center justify-center transition cursor-pointer shrink-0"
+            >
+              <i id="toggle-stack-icon" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-300"></i>
+            </button>
+          </div>
+
+          <!-- Cartão 2: Certificados -->
+          <div
+            data-index="1"
+            data-section="certificados"
+            class="stack-card absolute top-0 left-0 right-0 h-[78px] rounded-[16px] px-5 flex items-center justify-between cursor-pointer"
+          >
+            <span class="card-label font-editorial text-[15px] sm:text-[16px] text-[#242222] transition-opacity duration-300">
+              Certificados
+            </span>
+          </div>
+
+          <!-- Cartão 3: Design de Interiores -->
+          <div
+            data-index="2"
+            data-section="interiores"
+            class="stack-card absolute top-0 left-0 right-0 h-[78px] rounded-[16px] px-5 flex items-center justify-between cursor-pointer"
+          >
+            <span class="card-label font-editorial text-[15px] sm:text-[16px] text-[#242222] transition-opacity duration-300">
+              Design de Interiores
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Rodapé: Botão Compartilhar no estilo limpo da referência -->
+    <footer class="w-full flex flex-col items-center pt-10">
+      <button
+        type="button"
+        id="btn-share-site"
+        class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/85 hover:bg-white active:scale-95 text-[#222020] text-[11px] font-semibold tracking-[0.06em] uppercase border border-[#222020]/55 shadow-2xs backdrop-blur-sm transition cursor-pointer"
+      >
+        <span>Compartilhar</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </footer>
+  </main>
+
+  <!-- MODAL DAS PASTAS DO GOOGLE DRIVE (SEMPRE EM ÍCONES #grid) -->
+  <div
+    id="modal-drive"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-drive-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-stone-950/45 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-[820px] h-[84dvh] bg-[#FFFDFC] rounded-[26px] shadow-2xl border border-white flex flex-col overflow-hidden">
+      <!-- Cabeçalho -->
+      <div class="px-5 py-4 bg-gradient-to-r from-[#FBF1EE] to-[#EBD5E5] border-b border-stone-200/70 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modal-drive-icon" class="w-10 h-10 rounded-2xl bg-white text-[#664B7D] flex items-center justify-center shadow-xs shrink-0">
+            <i data-lucide="folder" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <h2 id="modal-drive-title" class="text-[17px] sm:text-[19px] font-bold text-[#242222] truncate">
+              Documentos
+            </h2>
+            <p id="modal-drive-subtitle" class="text-[11px] sm:text-xs text-stone-600 truncate">
+              Sincronizado com o Google Drive
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Botões administrativos visíveis apenas no modo Editar -->
+          <button
+            type="button"
+            id="btn-refresh-drive"
+            class="edit-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-xs font-semibold text-[#242222] shadow-2xs transition cursor-pointer"
+            title="Atualizar mantendo visualização em ícones"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Atualizar</span>
+          </button>
+
+          <a
+            id="link-open-drive-folder"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="edit-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#242222] hover:bg-stone-800 text-xs font-semibold text-white shadow-2xs transition"
+          >
+            <span>Abrir pasta</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+
+          <button
+            type="button"
+            data-close-modal="modal-drive"
+            aria-label="Fechar janela"
+            class="w-9 h-9 rounded-full bg-white/85 hover:bg-white text-stone-700 flex items-center justify-center shadow-2xs transition cursor-pointer"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade de ícones do Google Drive -->
+      <div class="flex-1 bg-white relative overflow-hidden">
+        <iframe
+          id="drive-grid-iframe"
+          title="Arquivos no Google Drive"
+          src="about:blank"
+          class="w-full h-full border-0"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GERENCIAR FOTO (MODO EDITAR) -->
+  <div
+    id="modal-photo"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-photo-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/45 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-[410px] bg-white rounded-[24px] p-6 shadow-2xl border border-stone-100">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-photo-title" class="text-base font-bold text-[#242222]">Foto de perfil (Google Drive)</h3>
+        <button
+          type="button"
+          data-close-modal="modal-photo"
+          aria-label="Fechar"
+          class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p id="photo-sync-status" class="text-xs text-stone-600 bg-stone-50 border border-stone-200/70 rounded-2xl p-3 mb-4 leading-relaxed">
+        Pasta conectada: sempre que houver <strong>apenas 1 arquivo de imagem</strong> na pasta do Drive, a foto da Polaroid é atualizada automaticamente.
+      </p>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          id="btn-sync-photo-now"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#242222] hover:bg-stone-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sincronizar foto do Drive agora</span>
+        </button>
+
+        <a
+          href="https://drive.google.com/drive/folders/1QM3a0bDk74iUlFKlclybQl62FpxDiW_K"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-[#242222] text-xs font-semibold flex items-center justify-center gap-2 transition"
+        >
+          <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+          <span>Abrir pasta da foto no Google Drive</span>
+        </a>
+
+        <label
+          for="local-photo-input"
+          class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Ou enviar foto direto do aparelho</span>
+          <input id="local-photo-input" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PERFIL E LINKS (MODO EDITAR) -->
+  <div
+    id="modal-profile-editor"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-profile-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/45 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-[420px] bg-white rounded-[24px] p-6 shadow-2xl border border-stone-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-profile-title" class="text-base font-bold text-[#242222]">Editar nome e links</h3>
+        <button
+          type="button"
+          data-close-modal="modal-profile-editor"
+          aria-label="Fechar"
+          class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-profile-editor" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1">Nome exibido</label>
+          <input id="input-name" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1">LinkedIn</label>
+          <input id="input-linkedin" type="text" placeholder="https://www.linkedin.com/in/gsfeitosa/" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1">Link do E-mail (Gmail)</label>
+          <input id="input-email" type="text" placeholder="https://mail.google.com" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1">Instagram</label>
+          <input id="input-instagram" type="text" placeholder="https://www.instagram.com/feitwsa/" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]" />
+        </div>
+        <div class="pt-1 border-t border-stone-100">
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1">Nova senha de acesso (opcional)</label>
+          <input
+            id="input-new-password"
+            type="password"
+            placeholder="Deixe em branco para manter a atual"
+            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]"
+          />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button
+            type="button"
+            data-close-modal="modal-profile-editor"
+            class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-[#242222] hover:bg-stone-800 text-xs font-semibold text-white cursor-pointer"
+          >
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE ACESSO AO PERFIL (LOGIN) -->
+  <div
+    id="modal-login"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-login-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/45 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-[380px] bg-white rounded-[24px] p-6 shadow-2xl border border-stone-100">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-[#F8EDF3] text-[#7D4B6A] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 id="modal-login-title" class="text-base font-bold text-[#242222] leading-tight">Acesso ao Perfil</h3>
+            <p class="text-[11px] text-stone-500">Área restrita para edição do site</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-close-modal="modal-login"
+          aria-label="Fechar"
+          class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-owner-login" class="space-y-3 mt-4">
+        <div>
+          <label for="login-user" class="block text-[11px] font-semibold text-stone-500 mb-1">Usuário ou E-mail</label>
+          <input
+            id="login-user"
+            type="text"
+            value="gabrielasfeitosa16@gmail.com"
+            autocomplete="username"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-[11px] font-semibold text-stone-500 mb-1">Senha de acesso</label>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              required
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-stone-200 text-xs text-[#242222] outline-none focus:border-[#7D4B6A]"
+            />
+            <button
+              type="button"
+              id="btn-toggle-password"
+              aria-label="Mostrar ou ocultar senha"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 cursor-pointer"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="hidden text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">
+          Usuário ou senha incorretos. Tente novamente.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#242222] hover:bg-stone-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+          <span>Entrar no modo Editar</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL COMPARTILHAR -->
+  <div
+    id="modal-share"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-share-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/45 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-[390px] bg-white rounded-[24px] p-6 shadow-2xl border border-stone-100">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-share-title" class="text-base font-bold text-[#242222]">Compartilhar portfólio</h3>
+        <button
+          type="button"
+          data-close-modal="modal-share"
+          aria-label="Fechar"
+          class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-stone-500 mb-4">
+        Compartilhe o link oficial do <strong>Portifólio Gabriela Feitosa</strong>:
+      </p>
+
+      <div class="flex items-center gap-2 p-2 rounded-2xl bg-stone-100 border border-stone-200/80 mb-4">
+        <input
+          id="share-url-display"
+          type="text"
+          readonly
+          value="https://portifoliogabrielasfeitosa.com.br"
+          class="flex-1 bg-transparent text-xs font-medium text-stone-700 px-2 outline-none select-all"
+        />
+        <button
+          type="button"
+          id="btn-copy-share-url"
+          class="px-3.5 py-2 rounded-xl bg-[#242222] hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          Copiar
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <a
+          id="share-whatsapp"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-2.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold text-center transition"
+        >
+          WhatsApp
+        </a>
+        <a
+          id="share-linkedin"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-2.5 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold text-center transition"
+        >
+          LinkedIn
+        </a>
+        <a
+          id="share-gmail"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold text-center transition"
+        >
+          Gmail
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de aviso -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-[#242222] text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+  >
+    Pronto!
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // =========================================================================
+    // 1. CONFIGURAÇÕES DO SITE E PASTAS DO GOOGLE DRIVE
+    // =========================================================================
+    const SITE_TITLE = 'Portifólio Gabriela Feitosa';
+    const SITE_SHARE_URL = 'https://portifoliogabrielasfeitosa.com.br';
+    const PHOTO_DRIVE_FOLDER_ID = '1QM3a0bDk74iUlFKlclybQl62FpxDiW_K';
+    const STORAGE_KEYS = {
+      profile: 'gf_portfolio_profile_v3',
+      photo: 'gf_portfolio_photo_v2'
+    };
+
+    const DRIVE_SECTIONS = {
+      curriculo: {
+        title: 'Currículo',
+        subtitle: 'Sincronizado automaticamente com o Google Drive',
+        icon: 'file-text',
+        folderId: '15pZu1hT0dhcH_nvdIYP98ZttK1GzeBGX',
+        folderUrl: 'https://drive.google.com/drive/folders/15pZu1hT0dhcH_nvdIYP98ZttK1GzeBGX'
+      },
+      certificados: {
+        title: 'Certificados',
+        subtitle: 'Sincronizado automaticamente com o Google Drive',
+        icon: 'award',
+        folderId: '10-sY-QPrq66KGb4DsgSirN9W5k3Vvetr',
+        folderUrl: 'https://drive.google.com/drive/folders/10-sY-QPrq66KGb4DsgSirN9W5k3Vvetr'
+      },
+      interiores: {
+        title: 'Design de Interiores',
+        subtitle: 'Sincronizado automaticamente com o Google Drive',
+        icon: 'compass',
+        folderId: '1-36D2tRnk9DokbTqqkqjy-raftmj9NqS',
+        folderUrl: 'https://drive.google.com/drive/folders/1-36D2tRnk9DokbTqqkqjy-raftmj9NqS'
+      }
+    };
+
+    const DEFAULT_PROFILE = {
+      name: 'Gabriela Feitosa',
+      linkedin: 'https://www.linkedin.com/in/gsfeitosa/',
+      emailUrl: 'https://mail.google.com',
+      instagram: 'https://www.instagram.com/feitwsa/'
+    };
+
+    function normalizeUrl(raw, type) {
+      const value = (raw || '').trim();
+      if (!value) return DEFAULT_PROFILE[type] || '#';
+
+      if (type === 'emailUrl') {
+        if (/^https?:\/\//i.test(value)) return value;
+        if (value.includes('@')) {
+          return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(value)}`;
+        }
+        return `https://${value}`;
+      }
+
+      if (type === 'instagram') {
+        if (/^https?:\/\//i.test(value)) return value;
+        if (value.startsWith('@')) return `https://www.instagram.com/${value.slice(1)}/`;
+        if (value.includes('instagram.com')) return `https://${value}`;
+        return `https://www.instagram.com/${value}/`;
+      }
+
+      if (/^https?:\/\//i.test(value)) return value;
+      return `https://${value}`;
+    }
+
+    // =========================================================================
+    // 2. TOAST E MODAIS
+    // =========================================================================
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      const anyOpen = Array.from(document.querySelectorAll('[role="dialog"]')).some(
+        (d) => !d.classList.contains('hidden')
+      );
+      if (!anyOpen) document.body.classList.remove('overflow-hidden');
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    document.querySelectorAll('[role="dialog"]').forEach((dialog) => {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) closeModal(dialog.id);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-drive', 'modal-photo', 'modal-profile-editor', 'modal-login', 'modal-share'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      }
+    });
+
+    // =========================================================================
+    // 3. ACESSO AO PERFIL + MODOS VISUALIZAR / EDITAR + LINKS SOCIAIS
+    // =========================================================================
+    const OWNER_VALID_USERS = ['gabrielasfeitosa16@gmail.com', 'gabriela', 'gsfeitosa'];
+    let ownerPassword = '1605';
+    let isAuthenticated = false;
+
+    const btnOpenLogin = document.getElementById('btn-open-login');
+    const btnLogoutOwner = document.getElementById('btn-logout-owner');
+    const formOwnerLogin = document.getElementById('form-owner-login');
+    const loginUserInput = document.getElementById('login-user');
+    const loginPasswordInput = document.getElementById('login-password');
+    const loginErrorEl = document.getElementById('login-error');
+    const btnTogglePassword = document.getElementById('btn-toggle-password');
+
+    const btnModeView = document.getElementById('btn-mode-view');
+    const btnModeEdit = document.getElementById('btn-mode-edit');
+    const profileNameEl = document.getElementById('profile-name');
+    const linkLinkedinEl = document.getElementById('link-linkedin');
+    const linkGmailEl = document.getElementById('link-gmail');
+    const linkInstagramEl = document.getElementById('link-instagram');
+
+    let profileData = { ...DEFAULT_PROFILE };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || 'null');
+      if (saved && typeof saved === 'object') {
+        profileData = { ...DEFAULT_PROFILE, ...saved };
+      }
+    } catch {}
+
+    function applyProfileData() {
+      profileNameEl.textContent = profileData.name || DEFAULT_PROFILE.name;
+      linkLinkedinEl.href = normalizeUrl(profileData.linkedin, 'linkedin');
+      linkGmailEl.href = normalizeUrl(profileData.emailUrl, 'emailUrl');
+      linkInstagramEl.href = normalizeUrl(profileData.instagram, 'instagram');
+    }
+
+    function saveProfileData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profileData));
+      } catch {}
+    }
+
+    applyProfileData();
+
+    // Garante abertura confiável dos links sociais em qualquer navegador/webview
+    document.querySelectorAll('.social-link').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const targetUrl = anchor.getAttribute('href');
+        if (!targetUrl || targetUrl === '#') {
+          e.preventDefault();
+          showToast('Link não configurado');
+          return;
+        }
+        const openedWindow = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        if (openedWindow) {
+          e.preventDefault();
+        }
+      });
+    });
+
+    function setSiteMode(mode) {
+      if (mode === 'edit' && !isAuthenticated) {
+        openModal('modal-login');
+        return;
+      }
+
+      document.body.setAttribute('data-mode', mode);
+      const isEdit = mode === 'edit';
+
+      btnModeView.className = isEdit
+        ? 'px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer text-stone-600 hover:text-[#242222]'
+        : 'px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer bg-[#242222] text-white';
+
+      btnModeEdit.className = isEdit
+        ? 'px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer bg-[#242222] text-white'
+        : 'px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer text-stone-600 hover:text-[#242222]';
+
+      profileNameEl.contentEditable = isEdit ? 'true' : 'false';
+      profileNameEl.spellcheck = false;
+    }
+
+    function setAuthenticated(authenticated, openEditMode = false) {
+      isAuthenticated = authenticated;
+      document.body.setAttribute('data-auth', authenticated ? 'owner' : 'guest');
+      setSiteMode(authenticated && openEditMode ? 'edit' : 'view');
+    }
+
+    btnOpenLogin.addEventListener('click', () => {
+      loginErrorEl.classList.add('hidden');
+      loginPasswordInput.value = '';
+      openModal('modal-login');
+      setTimeout(() => loginPasswordInput.focus(), 80);
+    });
+
+    btnTogglePassword.addEventListener('click', () => {
+      const isPassword = loginPasswordInput.type === 'password';
+      loginPasswordInput.type = isPassword ? 'text' : 'password';
+      btnTogglePassword.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    });
+
+    formOwnerLogin.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userVal = loginUserInput.value.trim().toLowerCase();
+      const passVal = loginPasswordInput.value.trim();
+
+      if (OWNER_VALID_USERS.includes(userVal) && passVal === ownerPassword) {
+        loginErrorEl.classList.add('hidden');
+        setAuthenticated(true, true);
+        closeModal('modal-login');
+        showToast('Bem-vinda, Gabriela! Modo Editar liberado.');
+      } else {
+        loginErrorEl.classList.remove('hidden');
+        loginPasswordInput.focus();
+      }
+    });
+
+    btnLogoutOwner.addEventListener('click', () => {
+      setAuthenticated(false, false);
+      showToast('Sessão encerrada — site apenas visualizável');
+    });
+
+    btnModeView.addEventListener('click', () => {
+      setSiteMode('view');
+      showToast('Modo Visualizar ativado');
+    });
+
+    btnModeEdit.addEventListener('click', () => {
+      setSiteMode('edit');
+      showToast('Modo Editar ativado');
+    });
+
+    profileNameEl.addEventListener('blur', () => {
+      if (!isAuthenticated) return;
+      const updated = profileNameEl.textContent.trim();
+      if (updated) {
+        profileData.name = updated;
+        saveProfileData();
+      } else {
+        profileNameEl.textContent = profileData.name;
+      }
+    });
+
+    document.getElementById('btn-open-profile-editor').addEventListener('click', () => {
+      if (!isAuthenticated) {
+        openModal('modal-login');
+        return;
+      }
+      document.getElementById('input-name').value = profileData.name;
+      document.getElementById('input-linkedin').value = profileData.linkedin;
+      document.getElementById('input-email').value = profileData.emailUrl;
+      document.getElementById('input-instagram').value = profileData.instagram;
+      document.getElementById('input-new-password').value = '';
+      openModal('modal-profile-editor');
+    });
+
+    document.getElementById('form-profile-editor').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAuthenticated) return;
+      profileData.name = document.getElementById('input-name').value.trim() || DEFAULT_PROFILE.name;
+      profileData.linkedin = normalizeUrl(document.getElementById('input-linkedin').value, 'linkedin');
+      profileData.emailUrl = normalizeUrl(document.getElementById('input-email').value, 'emailUrl');
+      profileData.instagram = normalizeUrl(document.getElementById('input-instagram').value, 'instagram');
+
+      const newPass = document.getElementById('input-new-password').value.trim();
+      if (newPass) {
+        ownerPassword = newPass;
+      }
+
+      applyProfileData();
+      saveProfileData();
+      closeModal('modal-profile-editor');
+      showToast(newPass ? 'Alterações e nova senha salvas!' : 'Alterações salvas!');
+    });
+
+    // =========================================================================
+    // 4. FOTO DE PERFIL SINCRONIZADA COM O GOOGLE DRIVE (1 ARQUIVO NA PASTA)
+    // =========================================================================
+    const profilePhotoEl = document.getElementById('profile-photo');
+    const photoSyncStatusEl = document.getElementById('photo-sync-status');
+
+    try {
+      const savedPhoto = localStorage.getItem(STORAGE_KEYS.photo);
+      if (savedPhoto) profilePhotoEl.src = savedPhoto;
+    } catch {}
+
+    async function syncPhotoFromDrive(silent = true) {
+      const driveListUrl = `https://drive.google.com/embeddedfolderview?id=${PHOTO_DRIVE_FOLDER_ID}`;
+      try {
+        const res = await fetch(driveListUrl);
+        if (!res.ok) throw new Error('Falha ao consultar pasta do Drive');
+        const html = await res.text();
+        const matches = [...html.matchAll(/\/file\/d\/([a-zA-Z0-9_-]{15,})/g)];
+        const uniqueIds = [...new Set(matches.map((m) => m[1]))];
+
+        if (uniqueIds.length === 1) {
+          const fileId = uniqueIds[0];
+          const directUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+          profilePhotoEl.src = directUrl;
+          try {
+            localStorage.setItem(STORAGE_KEYS.photo, directUrl);
+          } catch {}
+          photoSyncStatusEl.innerHTML = '<strong>Sincronizado!</strong> 1 foto encontrada na pasta do Drive e aplicada automaticamente.';
+          if (!silent) showToast('Foto sincronizada do Google Drive!');
+        } else if (uniqueIds.length > 1) {
+          photoSyncStatusEl.innerHTML = `Encontrados <strong>${uniqueIds.length} arquivos</strong> na pasta. Deixe <strong>apenas 1 foto</strong> no Drive para atualização automática.`;
+          if (!silent) showToast('Deixe apenas 1 foto na pasta do Drive');
+        } else if (!silent) {
+          showToast('Nenhuma foto pública encontrada na pasta');
+        }
+      } catch {
+        if (!silent) {
+          photoSyncStatusEl.innerHTML = 'O navegador bloqueou a leitura direta da pasta por CORS. Você pode deixar a pasta pública ou enviar a foto pelo botão abaixo.';
+          showToast('Abra a pasta ou selecione a foto pelo aparelho');
+        }
+      }
+    }
+
+    syncPhotoFromDrive(true);
+    window.addEventListener('focus', () => syncPhotoFromDrive(true));
+
+    document.getElementById('btn-open-photo-manager').addEventListener('click', () => openModal('modal-photo'));
+    document.getElementById('btn-sync-photo-now').addEventListener('click', () => syncPhotoFromDrive(false));
+
+    document.getElementById('local-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        profilePhotoEl.src = ev.target.result;
+        try {
+          localStorage.setItem(STORAGE_KEYS.photo, ev.target.result);
+        } catch {}
+        closeModal('modal-photo');
+        showToast('Foto atualizada!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // =========================================================================
+    // 5. PILHA DE CARTÕES E ABERTURA DAS PASTAS DO DRIVE SEMPRE EM ÍCONES (#grid)
+    // =========================================================================
+    const cardsStackEl = document.getElementById('cards-stack');
+    const btnToggleStack = document.getElementById('btn-toggle-stack');
+    const toggleStackIcon = document.getElementById('toggle-stack-icon');
+    const modalDriveTitle = document.getElementById('modal-drive-title');
+    const modalDriveSubtitle = document.getElementById('modal-drive-subtitle');
+    const modalDriveIcon = document.getElementById('modal-drive-icon');
+    const linkOpenDriveFolder = document.getElementById('link-open-drive-folder');
+    const driveGridIframe = document.getElementById('drive-grid-iframe');
+    const btnRefreshDrive = document.getElementById('btn-refresh-drive');
+
+    let isStackExpanded = false;
+    let currentSectionKey = null;
+
+    function setStackExpanded(expanded) {
+      isStackExpanded = expanded;
+      if (expanded) {
+        cardsStackEl.classList.remove('is-collapsed');
+        cardsStackEl.classList.add('is-expanded');
+        cardsStackEl.style.height = '266px';
+        toggleStackIcon.style.transform = 'rotate(180deg)';
+        btnToggleStack.setAttribute('aria-expanded', 'true');
+      } else {
+        cardsStackEl.classList.add('is-collapsed');
+        cardsStackEl.classList.remove('is-expanded');
+        cardsStackEl.style.height = '108px';
+        toggleStackIcon.style.transform = 'rotate(0deg)';
+        btnToggleStack.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    btnToggleStack.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setStackExpanded(!isStackExpanded);
+    });
+
+    function buildDriveGridUrl(folderId) {
+      return `https://drive.google.com/embeddedfolderview?id=${folderId}#grid`;
+    }
+
+    function openDriveSection(sectionKey) {
+      const cfg = DRIVE_SECTIONS[sectionKey];
+      if (!cfg) return;
+      currentSectionKey = sectionKey;
+
+      modalDriveTitle.textContent = cfg.title;
+      modalDriveSubtitle.textContent = cfg.subtitle;
+      modalDriveIcon.innerHTML = `<i data-lucide="${cfg.icon}" class="w-5 h-5"></i>`;
+      linkOpenDriveFolder.href = cfg.folderUrl;
+      driveGridIframe.src = buildDriveGridUrl(cfg.folderId);
+
+      lucide.createIcons();
+      openModal('modal-drive');
+    }
+
+    btnRefreshDrive.addEventListener('click', () => {
+      if (!currentSectionKey) return;
+      const cfg = DRIVE_SECTIONS[currentSectionKey];
+      driveGridIframe.src = 'about:blank';
+      setTimeout(() => {
+        driveGridIframe.src = buildDriveGridUrl(cfg.folderId);
+      }, 60);
+      showToast('Pasta atualizada em ícones!');
+    });
+
+    document.querySelectorAll('.stack-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const index = Number(card.getAttribute('data-index'));
+        const sectionKey = card.getAttribute('data-section');
+
+        if (!isStackExpanded && index !== 0) {
+          setStackExpanded(true);
+          return;
+        }
+        openDriveSection(sectionKey);
+      });
+    });
+
+    // =========================================================================
+    // 6. COMPARTILHAMENTO DO SITE
+    // =========================================================================
+    const shareUrlInput = document.getElementById('share-url-display');
+    const shareText = `Confira o ${SITE_TITLE}: ${SITE_SHARE_URL}`;
+    document.getElementById('share-whatsapp').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+    document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE_SHARE_URL)}`;
+    document.getElementById('share-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(SITE_TITLE)}&body=${encodeURIComponent(shareText)}`;
+
+    document.getElementById('btn-share-site').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: SITE_TITLE,
+            text: `Conheça o ${SITE_TITLE}`,
+            url: SITE_SHARE_URL
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      openModal('modal-share');
+    });
+
+    document.getElementById('btn-copy-share-url').addEventListener('click', () => {
+      shareUrlInput.select();
+      shareUrlInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Link copiado!');
+      } catch {
+        showToast('Selecione e copie o link acima');
+      }
+    });
+  </script>
+</body>
+</html>
